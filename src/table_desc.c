@@ -19,7 +19,7 @@ static void get_data_col_names(target_t *p_target,
 static void get_data_col_types(target_t *p_target,
                                table_desc_t *p_table_desc,
                                const char *p_indrelid);
-
+static void get_td_approx_rows(target_t *p_target);
 /*
    get primary key and table columns
 */
@@ -42,6 +42,11 @@ TRACE_IN(1)
  get_pkey_col_types(p_target, p_table_desc, l_indrelid);
  get_data_col_names(p_target, p_table_desc, l_indrelid);
  get_data_col_types(p_target, p_table_desc, l_indrelid);
+
+ if (p_target->id == A_TARGET) 
+ {
+    get_td_approx_rows(p_target);
+ }
 
  if (g_flags & DBG_TIMING_FLG) 
  {
@@ -318,4 +323,48 @@ static void get_data_col_types(target_t *p_target,
  p_table_desc->col_types[strlen(p_table_desc->col_types)-1] = '\0';
 
  PQclear(p_target->worker[0].rset);
+}
+
+/*
+  get analyzed row counts or make one up
+*/
+static void get_td_approx_rows(target_t *p_target)
+{
+
+ char *l_explain_sql =
+"explain\n"
+"select 1\n"
+"from %s.%s";
+ char *l_cptr;
+ char *l_stop;
+
+TRACE_IN(1)
+
+ gv.table_desc.estimated_rows = 0;
+ sprintf(p_target->worker[0].sql, l_explain_sql, p_target->td_nspname, p_target->td_relname);
+
+ if ((p_target->worker[0].rset = pq_exec(&p_target->worker[0].pq, p_target->worker[0].sql)) == NULL)
+ {
+    bail(EX_SOFTWARE, "pq_exec failed '%s'\n%s\n%s",
+         p_target->worker[0].pq.conn_info,
+         p_target->worker[0].pq.error_msg,
+         p_target->worker[0].sql);
+ }
+
+ if ((l_cptr = strstr(PQgetvalue(p_target->worker[0].rset, 0, 0), "rows=")) != NULL)
+ {
+    l_cptr += 5;
+    gv.table_desc.estimated_rows  = strtoul(l_cptr, &l_stop, 10);
+ }
+
+ PQclear(p_target->worker[0].rset);
+
+ if (gv.table_desc.estimated_rows <= 0)
+ {
+    notice("a %s.%s td_approx_rows == %s\n",
+           p_target->td_nspname, p_target->td_relname, PQgetvalue(p_target->worker[0].rset, 0, 0));
+    exit(EX_SOFTWARE);
+ }
+
+TRACE_OUT(1)
 }

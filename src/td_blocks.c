@@ -2,7 +2,7 @@
 #include "td_setup.h"
 
 static void add_table_alias(void);
-static void get_td_approx_rows(target_t *p_target);
+//static void get_td_approx_rows(target_t *p_target);
 static void set_tablesample_pct(void);
 static void mk_hash_blocks(void);
 
@@ -16,7 +16,7 @@ void create_blocks(void)
 TRACE_IN(1)
 
  add_table_alias();
- get_td_approx_rows(&g_a_target);
+ // get_td_approx_rows(&g_a_target);
  set_tablesample_pct();
 
  mk_hash_blocks();
@@ -513,7 +513,6 @@ TRACE_OUT(1)
 
 /*
   get analyzed row counts or make one up
-*/
 static void get_td_approx_rows(target_t *p_target)
 {
 
@@ -554,3 +553,4 @@ TRACE_IN(1)
 
 TRACE_OUT(1)
 }
+*/
