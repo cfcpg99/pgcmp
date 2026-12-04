@@ -3,6 +3,8 @@
 
 #include "pq.h"
 
+#define CONCURRENT_MODE  1
+#define CONSECUTIVE_MODE 2
 typedef struct
 {
   char *pk_data;                     // primary key and data
@@ -31,8 +33,22 @@ typedef struct                       // table_diff
 
 extern int32_t g_max_key_len;
 
-extern void run_query_workers(int32_t p_num_jobs);
-extern void run_target_workers(void *p_target, int32_t p_num_jobs);
-extern void run_get_error_workers(int32_t p_num_jobs);
-extern void run_cmp_error_workers(int32_t p_num_jobs);
+extern void run_workers(void *(*routine)(void *), int32_t p_num_workers);
+extern void *query(void *p_arg);
+
+extern void run_ab_workers(void *(*routine1)(void *), void *(*routine2)(void *), int32_t p_num_workers, int32_t p_mode);
+extern void *get_a_key_data(void *p_arg);
+extern void *get_b_key_data(void *p_arg);
+extern void *cmp_a_key_data(void *p_arg);
+extern void *cmp_b_key_data(void *p_arg);
+
+void td_report(int32_t p_target_id,
+               worker_t *p_worker,          
+               const char *p_keydata1,          
+               const char *p_keydata2);
+
+// extern void run_query_workers(int32_t p_num_workers);
+// extern void run_target_workers(void *p_target, int32_t p_num_workers);
+//extern void run_get_error_workers(int32_t p_num_workers);
+//extern void run_cmp_error_workers(int32_t p_num_workers);
 #endif

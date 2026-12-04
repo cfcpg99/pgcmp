@@ -186,6 +186,7 @@ typedef struct
   int32_t td_particles;                // additional loops per cpu 
   int32_t td_max_key_len;              // debug report
   int32_t td_error_ix;                 // current 
+  char td_target;
   td_segment_t td_segment;             // list of blocks
   uint64_t td_error_count;             // number of errors;
   uint64_t td_max_errors;              // stop after count errors

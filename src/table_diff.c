@@ -108,11 +108,14 @@ TRACE_IN(1)
 
     if (g_flags & SET_A_TARGET_FLG)
     {
-       run_query_workers(gv.td_segment.cpus);
+       gv.td_target = 0;
+       run_workers(&query, gv.td_segment.cpus);
     }
     else
     {
-       run_target_workers(&g_b_target, gv.td_segment.cpus);
+       gv.td_target = B_TARGET;
+       run_workers(&query, gv.td_segment.cpus);
+       //run_target_workers(&g_b_target, gv.td_segment.cpus);
     }
 
     if (g_flags & DBG_TIMING_FLG)
@@ -132,12 +135,14 @@ TRACE_IN(1)
        if (g_flags & SET_A_TARGET_FLG)
        {
           strcpy(l_block->a_hash, PQgetvalue(g_a_target.worker[j].rset, 0, 0)); 
+          PQclear(g_a_target.worker[j].rset);
        }
 
        strcpy(l_block->b_hash, PQgetvalue(g_b_target.worker[j].rset, 0, 0)); 
+       PQclear(g_b_target.worker[j].rset);
 
        // compare 'a' and 'b' block hash values
-       if (strcmp(l_block->a_hash, PQgetvalue(g_b_target.worker[j].rset, 0, 0)))
+       if (strcmp(l_block->a_hash, l_block->b_hash))
        {
           gv.td_segment.block[i+j].errors++; 
        }
@@ -148,16 +153,6 @@ TRACE_IN(1)
     {
        gettimeofday(&l_end_tv, NULL);
        l_cmp_block_hash_et += get_elapsed_time(&l_start_tv, &l_end_tv);
-    }
-
-    for(j = 0; j < gv.td_segment.cpus; j++)
-    {
-       if (g_flags & SET_A_TARGET_FLG)
-       {
-          PQclear(g_a_target.worker[j].rset);
-       }
-
-       PQclear(g_b_target.worker[j].rset);
     }
 
     // increment to next thread batch
@@ -269,11 +264,11 @@ static void compare_error_rows(int32_t p_first_block_ix, int32_t p_last_block_ix
  
 TRACE_IN(1)
 
- run_get_error_workers(l_cpus);
+ run_ab_workers(&get_a_key_data, &get_b_key_data, l_cpus, CONCURRENT_MODE);
 
  gv.td_error_ix = p_first_block_ix;
 
- run_cmp_error_workers(l_cpus);
+ run_ab_workers(&cmp_a_key_data, &cmp_b_key_data, l_cpus, CONSECUTIVE_MODE);
 
  for(i = 0; i < l_cpus; i++)
  {

@@ -230,16 +230,16 @@ TRACE_OUT(1)
 /*
    return hash value of block data
 */
-void mk_block_hash_sql(target_t *p_target, int32_t p_block_ix)
+void mk_block_hash_sql(target_t *p_target, int32_t p_block_id)
 {
 int32_t i;
-int32_t l_block_ix = p_block_ix;
+int32_t l_block_id = p_block_id;
 
 TRACE_IN(1)
 
  for(i = 0; i < gv.td_segment.cpus; i++)
  {
-     if (l_block_ix == 0)
+     if (l_block_id == 0)
      {
         // first
         sprintf(p_target->worker[i].sql,
@@ -250,9 +250,9 @@ TRACE_IN(1)
                 gv.table_desc.pk_col_names,
                 p_target->object,
                 gv.table_desc.pk_col_names,
-                gv.td_segment.block[l_block_ix].end_key);
+                gv.td_segment.block[l_block_id].end_key);
      }
-     else if (l_block_ix +1 == gv.td_segment.block_count)
+     else if (l_block_id +1 == gv.td_segment.block_count)
      {
         // last
         sprintf(p_target->worker[i].sql,
@@ -263,7 +263,7 @@ TRACE_IN(1)
                 gv.table_desc.pk_col_names,
                 p_target->object,
                 gv.table_desc.pk_col_names,
-                gv.td_segment.block[l_block_ix].start_key);
+                gv.td_segment.block[l_block_id].start_key);
      }
      else
      {
@@ -277,11 +277,11 @@ TRACE_IN(1)
                 gv.table_desc.pk_col_names,
                 p_target->object,
                 gv.table_desc.pk_col_names,
-                gv.td_segment.block[l_block_ix].start_key,
+                gv.td_segment.block[l_block_id].start_key,
                 gv.table_desc.pk_col_names,
-                gv.td_segment.block[l_block_ix].end_key);
+                gv.td_segment.block[l_block_id].end_key);
      }
-     l_block_ix++;
+     l_block_id++;
  }
 
 TRACE_OUT(1)
@@ -306,15 +306,15 @@ TRACE_IN(1)
 /*
    create and execute sql to return primary key and row data from error blocks 
 */
-void get_error_blocks(int32_t p_first_block_ix, int32_t p_last_block_ix)
+void get_error_blocks(int32_t p_first_block, int32_t p_last_block)
 {
  int32_t i;
  int32_t j = 0;
- int32_t l_reps;
+ int32_t l_num_workers;
 
 TRACE_IN(1)
 
- for(i = p_first_block_ix; i < p_last_block_ix; i++)
+ for(i = p_first_block; i < p_last_block; i++)
  {
    if (i == 0)
    {
@@ -380,12 +380,13 @@ TRACE_IN(1)
    }
  }
 
- l_reps = p_last_block_ix - p_first_block_ix;
+ l_num_workers = p_last_block - p_first_block;
 
- run_query_workers(l_reps);
+ gv.td_target = 0;
+ run_workers(&query, l_num_workers);
 
  j = 0;
- for(i = p_first_block_ix; i < p_last_block_ix; i++)
+ for(i = p_first_block; i < p_last_block; i++)
  {
     gv.td_segment.block[gv.td_segment.error_list[i]].a_block_rows = g_a_target.worker[j].num_tuples;
     gv.td_segment.block[gv.td_segment.error_list[i]].b_block_rows = g_b_target.worker[j].num_tuples;
@@ -418,7 +419,8 @@ TRACE_IN(1)
          gv.table_desc.col_names,
          g_b_target.object);
 
- run_query_workers(gv.td_segment.cpus);
+ gv.td_target = 0;
+ run_workers(&query, gv.td_segment.cpus);
 
  j = 0;
  for(i = p_first_block_ix; i < p_first_block_ix + l_reps; i++)

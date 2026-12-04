@@ -5,8 +5,8 @@
 
 typedef struct                       // table diff
 {
-  char a_hash[TD_HASH_SZ];                   
-  char b_hash[TD_HASH_SZ];                   
+  char a_hash[TD_HASH_SZ];           // a hash                   
+  char b_hash[TD_HASH_SZ];           // b hash        
   char *end_key;                     // block end key
   char *start_key;                   // block start key
   int32_t a_block_rows;              // a row count
@@ -31,8 +31,9 @@ typedef struct
 
 extern void create_blocks(void);
 extern void create_segment(void);
-extern void get_error_blocks(int32_t p_range_ix, int32_t p_jobs);
-extern void get_small_table_error_blocks(int32_t p_first_block_ix, 
-                                         int32_t p_last_block_ix);
+extern void get_error_blocks(int32_t p_first_block, 
+                             int32_t p_last_block);
+extern void get_small_table_error_blocks(int32_t p_first_block, 
+                                         int32_t p_last_block);
 extern void free_segment(void);
 #endif

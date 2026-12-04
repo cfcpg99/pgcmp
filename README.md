@@ -145,4 +145,4 @@ MIT License
 Copyright (c) 2026 pgcmp
  
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Version](https://img.shields.io/badge/version-0.90-green.svg)
+![Version](https://img.shields.io/badge/version-0.91-green.svg)
