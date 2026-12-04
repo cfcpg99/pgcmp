@@ -39,7 +39,7 @@ static int32_t pkey_cmp(const void *p_1, const void *p_2);
 
 void run_workers(void *(*routine)(void *), int32_t p_num_workers)
 {
-int32_t i;
+ int32_t i;
  int32_t l_rc = -1;
 
 TRACE_IN(1)
@@ -48,6 +48,7 @@ TRACE_IN(1)
  {
     if (gv.td_target == A_TARGET || gv.td_target == 0)
     {
+       g_a_target.worker[i].id  = i;
        g_a_target.worker[i].tid = g_a_target.id;
        if ((l_rc = pthread_create(&g_a_target.worker[i].pthread,
                                   NULL,
@@ -60,6 +61,7 @@ TRACE_IN(1)
 
     if (gv.td_target == B_TARGET || gv.td_target == 0)
     {
+       g_b_target.worker[i].id  = i;
        g_b_target.worker[i].tid = g_b_target.id;
        if ((l_rc = pthread_create(&g_b_target.worker[i].pthread,
                                   NULL,
@@ -97,8 +99,8 @@ TRACE_OUT(1)
 
 void run_ab_workers(void *(*routine1)(void *), void *(*routine2)(void *), int32_t p_num_workers, int32_t p_mode)
 {
-worker_t *l_worker;
-int32_t i;
+ worker_t *l_worker;
+ int32_t i;
  int32_t l_rc = -1;
 
 TRACE_IN(1)
@@ -109,6 +111,7 @@ TRACE_IN(1)
     {
        if (gv.td_target == A_TARGET || gv.td_target == 0)
        {
+          g_a_target.worker[i].id  = i;
           g_a_target.worker[i].tid = g_a_target.id;
           if ((l_rc = pthread_create(&g_a_target.worker[i].pthread,
                                      NULL,
@@ -121,6 +124,7 @@ TRACE_IN(1)
 
        if (gv.td_target == B_TARGET || gv.td_target == 0)
        {
+          g_b_target.worker[i].id  = i;
           g_b_target.worker[i].tid = g_b_target.id;
           if ((l_rc = pthread_create(&g_b_target.worker[i].pthread,
                                      NULL,
@@ -156,8 +160,8 @@ TRACE_IN(1)
     l_worker = g_a_target.worker;
     for(i = 0; i < p_num_workers; i++)
     {
-       l_worker->tid = g_a_target.id;
        l_worker->id = i;
+       l_worker->tid = g_a_target.id;
    
        if ((l_rc = pthread_create(&l_worker->pthread,
                                   NULL,
@@ -183,8 +187,8 @@ TRACE_IN(1)
     l_worker = g_b_target.worker;
     for(i = 0; i < p_num_workers; i++)
     {
-       l_worker->tid = g_b_target.id;
        l_worker->id = i;
+       l_worker->tid = g_b_target.id;
    
        if ((l_rc = pthread_create(&l_worker->pthread,
                                   NULL,
