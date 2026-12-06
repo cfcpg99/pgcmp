@@ -1,5 +1,5 @@
-#include "pgcmp.h"
-#include "misc.h"
+//#include "pgcmp.h"
+#include "process.h"
 
 /* 
    right trim whitespace

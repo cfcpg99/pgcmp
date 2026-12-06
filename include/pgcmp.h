@@ -18,10 +18,10 @@
 #include <sys/param.h>
 #include <sys/resource.h>
 
+#include "process.h"
 #include "pq.h"
 #include "table_diff.h"
 #include "util_diff.h"
-#include "misc.h"
 
 // commands
 #define ADHOC_SQL_CMD        0x00000001
@@ -37,6 +37,7 @@
 #define SOURCE_CODE_CMD      0x00000400
 #define TABLE_DATA_CMD       0x00000800
 
+// command groups
 #define OBJECT_REQUIRED_CMD \
 (TABLE_DATA_CMD | SCHEMA_DEF_CMD | SCHEMA_PRIVS_CMD | SOURCE_CODE_CMD | PG_LS_DIR_CMD | PG_READ_FILE_CMD | ADHOC_SQL_CMD)
 
@@ -57,16 +58,16 @@
 
 #define DBG_REPORT_FLG       (DBG_RUSAGE_FLG | DBG_TIMING_FLG | DBG_VERBOSE_FLG) 
 
-#define DEF_SQL_BUF_SZ       2048       // sql statement size
-#define DEF_TD_CPUS          2          // cpus for each target
-#define DEF_TD_SEGMENTS      1          // number of segments
+#define DEF_SQL_BUF_SZ       2048       // adhoc query statement size
+#define DEF_TD_NUM_CPUS      2          // cpus for each target
+#define DEF_TD_NUM_SEGMENTS  1          // number of segments
 #define A_TARGET             'a'        // a_target identifier
 #define B_TARGET             'b'        // b_target identifier
 #define SMALL_BUF_SZ         1024       // generic buffer size 
 
-#define EX_FAIL              1          // compare failed exit code
+#define EX_FAIL              1          // comparison failed exit code
 
-#define INDENT_LEVEL_SZ      16         // trace function depth depth
+#define INDENT_LEVEL_SZ      16         // trace call depth
 
 // number of array elements
 #define ARRAY_SIZE(a)        (sizeof(a) / sizeof(a[0]))  
@@ -115,7 +116,7 @@ typedef struct
   double get_data_et;                  // get data and create a and b files
 } ud_stats_t;
 
-// a and b targets
+// b targets are compared to an a target
 typedef struct
 {
   int32_t id;                          // 
@@ -169,7 +170,7 @@ typedef struct
   table_desc_t table_desc;             // 'a' table description
   td_stats_t td_stats;                 // td stats
   char *diff_cmd;                      // OS diff process for utility programs
-  char *cfgfile_name;                  // stdin or input filename 
+  char *cfgfile_name;                  // input filename or stdin 
   char indent[INDENT_LEVEL_SZ];        // trace indentation
   char *tmpdir;                        // intermediate files
   char *progname;                      // process name
@@ -186,7 +187,7 @@ typedef struct
   int32_t td_particles;                // additional loops per cpu 
   int32_t td_max_key_len;              // debug report
   int32_t td_error_ix;                 // current 
-  char td_target;
+  char td_target;                      // run worker process flag
   td_segment_t td_segment;             // list of blocks
   uint64_t td_error_count;             // number of errors;
   uint64_t td_max_errors;              // stop after count errors
@@ -194,14 +195,9 @@ typedef struct
   sig_atomic_t signum;                 // interrupt number
 } global_var_t;
 
-// global variables
-extern target_t g_a_target;            // a_target variables
-extern target_t g_b_target;            // b target variables
-extern global_var_t gv;                // global variables
+// process variables
+extern target_t g_a_target;            // 1 a_target variable per file
+extern target_t g_b_target;            // 1 or more b_target variables per file
+extern global_var_t gv;                // collection of global variables
 extern uint32_t g_flags;               // conditions
-
-// pgcmp routines
-extern void init(void);
-extern int32_t process(void);
-extern void cleanup(int32_t p_done);
 #endif

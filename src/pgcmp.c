@@ -23,8 +23,8 @@ int32_t main(int argc, char *argv[])
 
  // initialize defaults
  memset(gv.indent, '\0', sizeof(gv.indent));
- gv.td_particles  = DEF_TD_SEGMENTS;
- gv.td_cpus       = DEF_TD_CPUS;
+ gv.td_cpus       = DEF_TD_NUM_CPUS;
+ gv.td_particles  = DEF_TD_NUM_SEGMENTS;
  gv.diff_cmd      = DEF_CMP_PROG;
  gv.cfgfile_name  = "stdin";
  gv.sql_buf_sz    = DEF_SQL_BUF_SZ;
@@ -192,17 +192,17 @@ static void check_command(const char *p_command)
  else if (!strcmp(p_command, "table_data"))
  {
     gv.command = TABLE_DATA_CMD;
-    if (gv.td_cpus < DEF_CPU_SET_SZ)
+    if (gv.td_cpus < DEF_TD_NUM_CPUS)
     {
        fprintf(stderr, "%s: cpus %d must be >= %d\n",
-               gv.progname, gv.td_cpus, DEF_CPU_SET_SZ);
+               gv.progname, gv.td_cpus, DEF_TD_NUM_CPUS);
        exit(EX_CONFIG);
     }
 
-    if (gv.td_particles < DEF_CPU_SEGMENTS)
+    if (gv.td_particles < DEF_TD_NUM_SEGMENTS)
     {
        fprintf(stderr, "%s: segments %d must be >= %d\n",
-               gv.progname, gv.td_particles, DEF_CPU_SEGMENTS);
+               gv.progname, gv.td_particles, DEF_TD_NUM_SEGMENTS);
        exit(EX_CONFIG);
     }
  }
@@ -279,9 +279,9 @@ static void usage(void)
  fprintf(stderr, "  -h                  # show help\n");
  fprintf(stderr, "  -V                  # show version\n");
  fprintf(stderr, "     table options:\n");
- fprintf(stderr, "  -c num_cpus         # cpus per target default: %d\n", DEF_TD_CPUS);
+ fprintf(stderr, "  -c num_cpus         # cpus per target default: %d\n", DEF_TD_NUM_CPUS);
  fprintf(stderr, "  -p                  # create an update target 'b' to target 'a' patch\n");
- fprintf(stderr, "  -s num_segs         # segments reduce resource usage default: %d\n", DEF_TD_SEGMENTS);
+ fprintf(stderr, "  -s num_segs         # segments reduce resource usage default: %d\n", DEF_TD_NUM_SEGMENTS);
  fprintf(stderr, "  -e max_errors       # default: unlimited\n");
  fprintf(stderr, "  \n");
  fprintf(stderr, "  Tables require primary keys.\n");

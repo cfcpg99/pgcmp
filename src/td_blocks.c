@@ -243,7 +243,6 @@ TRACE_IN(1)
      {
         // first
         sprintf(p_target->worker[i].sql,
-                //"select encode(digest(coalesce(string_agg(_tbl_::text, '|' order by %s), 'EMPTY_BLOCK'), 'sha256'), 'hex')\n"
                 "select encode(sha256(coalesce(string_agg(_tbl_::text, e'|' order by %s), 'EMPTY_BLOCK')::bytea), 'hex')\n"
                 "from   %s as _tbl_\n"
                 "where  row(%s) <= row(%s)\n",
@@ -256,7 +255,6 @@ TRACE_IN(1)
      {
         // last
         sprintf(p_target->worker[i].sql,
-                // "select encode(digest(coalesce(string_agg(_tbl_::text, '|' order by %s), 'EMPTY_BLOCK'), 'sha256'), 'hex')\n"
                 "select encode(sha256(coalesce(string_agg(_tbl_::text, e'|' order by %s), 'EMPTY_BLOCK')::bytea), 'hex')\n"
                 "from   %s as _tbl_\n"
                 "where  row(%s) > row(%s)\n",
@@ -269,7 +267,6 @@ TRACE_IN(1)
      {
         // next
         sprintf(p_target->worker[i].sql,
-                //"select encode(digest(coalesce(string_agg(_tbl_::text, '|' order by %s), 'EMPTY_BLOCK'), 'sha256'), 'hex')\n"
                 "select encode(sha256(coalesce(string_agg(_tbl_::text, e'|' order by %s), 'EMPTY_BLOCK')::bytea), 'hex')\n"
                 "from   %s as _tbl_\n"
                 "where  row(%s) >= row(%s)\n"
