@@ -73,13 +73,13 @@ TRACE_IN(1)
  fprintf(gv.errfp, "-- Settings\n\n");
  target_info();
 
- // print only on first compare
+ // print only on first comparison
  if (gv.command == TABLE_DATA_CMD && g_flags & SET_A_TARGET_FLG)
  {
     fprintf(gv.errfp, "tablesample:       %s\n", gv.table_desc.tablesample);
     fprintf(gv.errfp, "estimated_rows:    %9lu\n", gv.table_desc.estimated_rows);
-    fprintf(gv.errfp, "cpus:              %9d\n", gv.td_segment.cpus);
-    fprintf(gv.errfp, "segments:          %9d\n", gv.td_segment.particles);
+    fprintf(gv.errfp, "cpus:              %9d\n", gv.td_array.cpus);
+    fprintf(gv.errfp, "segments:          %9d\n", gv.td_array.segments);
     fprintf(gv.errfp, "ntile:             %9d\n", gv.table_desc.ntile);
     fprintf(gv.errfp, "sample_pct:        %9.2f\n", gv.table_desc.tablesample_pct);
  }
@@ -94,7 +94,7 @@ TRACE_IN(1)
     if (g_flags & DBG_VERBOSE_FLG)
     {
        td_block_hash_values();
-       if (gv.td_segment.error_block_count > 0)
+       if (gv.td_array.num_error_blocks > 0)
        {
           td_error_details();
        }
@@ -199,7 +199,7 @@ TRACE_OUT(1)
 }
 
 /* 
-   pgcmp reasource usage
+   process resource usage
 */
 static void show_rusage(void)
 {
@@ -256,11 +256,11 @@ TRACE_IN(1)
                               
  fprintf(gv.errfp, "----- %s %s --\n", l_hash_dash, l_hash_dash);
 
- l_block = gv.td_segment.block;
+ l_block = gv.td_array.block;
 
- for(i = 0; i < gv.td_segment.block_count; i++)
+ for(i = 0; i < gv.td_array.num_blocks; i++)
  {
-    if (i % gv.td_segment.cpus == 0 && i > 0)
+    if (i % gv.td_array.cpus == 0 && i > 0)
     {
        fprintf(gv.errfp, "\n");
     }
@@ -286,7 +286,7 @@ TRACE_OUT(1)
 }
 
 /*
-   segment error details
+   array error details
 */
 static void td_error_details(void)
 { 
@@ -323,11 +323,11 @@ TRACE_IN(1)
  fprintf(gv.errfp, "----- --------- --------- --------- --------- --------- --------- --------- %-s %-s\n",
           l_key_dash, l_key_dash);
 
- l_block = gv.td_segment.block;
+ l_block = gv.td_array.block;
 
- for(i = 0; i < gv.td_segment.block_count; i++)
+ for(i = 0; i < gv.td_array.num_blocks; i++)
  {
-    if (i % gv.td_segment.cpus == 0 && i > 0)
+    if (i % gv.td_array.cpus == 0 && i > 0)
     {
        fprintf(gv.errfp, "      --------- --------- --------- --------- --------- --------- ---------\n");
        fprintf(gv.errfp, "      %9d %9d %9d %9d %9d %9d %9d\n", 

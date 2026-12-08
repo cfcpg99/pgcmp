@@ -1,4 +1,3 @@
-//#include "pgcmp.h"
 #include "process.h"
 
 /* 
@@ -17,7 +16,7 @@ char *rtrim(char *p_buf)
 }
 
 /*
-  left trim whitespace
+   left trim whitespace
 */
 char *ltrim(char *p_buf)
 {
@@ -49,7 +48,7 @@ char *trim(char *p_buf)
 }
 
 /*
-  return elapsed time 
+   return elapsed time 
 */
 double get_elapsed_time(const struct timeval *p_start, 
                         const struct timeval *p_end)

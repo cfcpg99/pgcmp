@@ -11,6 +11,9 @@ static void update_patch(const char *p_keydata1,
                          const char *p_keydata2);
 static void delete_patch(target_t *p_target, const char *p_keydata);
 
+/*
+   create target connection
+*/
 void td_connect_patch(target_t *p_target)
 {
 TRACE_IN(1)
@@ -27,6 +30,9 @@ TRACE_IN(1)
 TRACE_OUT(1)
 }
 
+/*
+   open patch file
+*/
 void td_open_patch(void)
 {
   char l_buf[SMALL_BUF_SZ];
@@ -66,6 +72,9 @@ TRACE_IN(1)
 TRACE_OUT(1)
 }
 
+/*
+   disconnect target connection
+*/
 void td_disconnect_patch(target_t *p_target)
 {
 TRACE_IN(1)
@@ -91,6 +100,9 @@ TRACE_IN(1)
 TRACE_OUT(1)
 }
 
+/* 
+   create patches
+*/
 void td_patch(int32_t p_target_id,
               const char *p_keydata1,
               const char *p_keydata2)
@@ -161,6 +173,9 @@ void td_patch(int32_t p_target_id,
 TRACE_OUT(1);
 }
 
+/*
+   parse for update
+*/
 static void keydata2row(char *p_values, int32_t p_parse)
 {
   char *l_cptr = strchr(p_values, GROUP_SEP);
@@ -242,10 +257,12 @@ static void keydata2row(char *p_values, int32_t p_parse)
     p_values[strlen(p_values) -1] = '\0';
  }
 
-
 TRACE_OUT(1);
 }
 
+/*
+   insert 'a' values into 'b'
+*/
 static void insert_patch(const char *p_keydata)
 {
  char *l_insert =
@@ -308,6 +325,9 @@ static void insert_patch(const char *p_keydata)
  TRACE_OUT(1);
 }
 
+/*
+   replace 'b' values with 'a' values
+*/
 static void update_patch(const char *p_keydata1,
                          const char *p_keydata2)
 {
@@ -415,6 +435,9 @@ static void update_patch(const char *p_keydata1,
  TRACE_OUT(1);
 }
 
+/*
+  delete from 'b' where not exists in 'a'
+*/
 static void delete_patch(target_t *p_target, const char *p_keydata)
 {
  char *l_query =
@@ -428,7 +451,7 @@ static void delete_patch(target_t *p_target, const char *p_keydata)
 
  // remove delimiters from primary key
  l_cptr = strchr(p_keydata, GROUP_SEP);
- l_len = l_cptr - p_keydata;
+ l_len  = l_cptr - p_keydata;
 
  sprintf(p_target->buf, l_query,
          p_target->object,

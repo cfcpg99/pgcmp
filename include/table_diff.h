@@ -14,6 +14,7 @@
 #include <unistd.h>
 #include <sys/resource.h>
 
+#include "pq.h"
 #include "td_blocks.h"
 #include "td_workers.h"
 
@@ -24,7 +25,6 @@
 #define RELID_SZ                    16
 #define INDRELID_SZ                 16
 #define SMALL_TABLE_ROWS      SHRT_MAX 
-#define TD_NAME_SZ                 128 // schema + table name length
 #define BAD_TABLE_DEF    (EX__MAX + 1) // table structure issue
 
 #define DEF_CPU_SEGMENTS             1 // segments per CPU
@@ -40,7 +40,7 @@ typedef struct
   char conkey[CONKEY_SZ];              // primary key column numbers
   char *pk_col_names;                  // primary key column names
   char *pk_col_types;                  // primary key column types
-  char pk_name[TD_NAME_SZ+1];          // primary key name
+  char pk_name[PQ_NAME_SZ];            // primary key name
   char relid[RELID_SZ];                // table relation id
   char *t1_tab_col_alias;              // column names prefixed with table 1 alias
   char *t2_tab_col_alias;              // column names prefixed with table 2 alias
@@ -54,5 +54,5 @@ typedef struct
 
 extern int32_t table_diff(void);
 extern void free_table_desc(table_desc_t *p_table_desc);
-extern void create_small_table_segment(void);
+extern void create_small_table_block(void);
 #endif

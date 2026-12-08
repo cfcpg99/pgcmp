@@ -3,7 +3,7 @@
 
 #define TD_HASH_SZ          (64+1)   // length of block hash value
 
-typedef struct                       // table diff
+typedef struct                       
 {
   char a_hash[TD_HASH_SZ];           // a hash                   
   char b_hash[TD_HASH_SZ];           // b hash        
@@ -22,18 +22,19 @@ typedef struct                       // table diff
 typedef struct
 {
   block_t *block;                    // array of blocks
-  int32_t block_count;               // size of block list
-  int32_t cpus;                      // table_diff initial number of cpus for each target
-  int32_t error_block_count;         // blocks with errors
-  int32_t *error_list;               // list of block containing errors
-  int32_t particles;                 // table_diff initial blocks per cpu
-} td_segment_t;                    
+  int32_t num_blocks;                // size of block list
+  int32_t cpus;                      // initial number of cpus per target
+  int32_t num_error_blocks;          // error block count
+  int32_t *error_list;               // error block ids
+  int32_t segments;                  // additional cpu sweeps
+} td_array_t;                    
 
 extern void create_blocks(void);
-extern void create_segment(void);
+extern void create_td_array(void);
 extern void get_error_blocks(int32_t p_first_block, 
                              int32_t p_last_block);
 extern void get_small_table_error_blocks(int32_t p_first_block, 
                                          int32_t p_last_block);
-extern void free_segment(void);
+void reset_td_array(void);
+extern void free_td_array(void);
 #endif

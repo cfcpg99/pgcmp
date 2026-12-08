@@ -9,7 +9,6 @@ static void disconnect_workers(target_t *p_target);
 */
 void cleanup(int32_t p_done)
 {
- int32_t i;
  struct timeval l_start_tv;
  struct timeval l_end_tv;
  int32_t l_rc;
@@ -21,7 +20,7 @@ TRACE_IN(1)
     gettimeofday(&l_start_tv, NULL);
  }
 
- // input EOF
+ // clear 'a' target on input EOF 
  if (p_done == 1)
  {
     if (g_flags & CREATE_PATCH_FLG)
@@ -39,17 +38,9 @@ TRACE_IN(1)
 
  if (gv.command == TABLE_DATA_CMD)
  {
-    for(i = 0; i < gv.td_segment.block_count; i++)
-    {
-       gv.td_segment.block[i].a_block_rows = 0;
-       gv.td_segment.block[i].a_not_found  = 0;
-       gv.td_segment.block[i].b_block_rows = 0;
-       gv.td_segment.block[i].b_not_found  = 0;
-       gv.td_segment.block[i].errors       = 0;
-       gv.td_segment.block[i].not_ok       = 0;
-       gv.td_segment.block[i].ok           = 0;
-    }
+    reset_td_array();
 
+    // end patch sql statement
     if (gv.patchfp != NULL && p_done == 0)
     {
        fprintf(gv.patchfp, "rollback;\n");
@@ -57,16 +48,10 @@ TRACE_IN(1)
        fprintf(gv.patchfp, "\n");
     }
 
-    if (gv.td_segment.block_count > 0)
-    {
-       gv.td_segment.error_block_count = 0;
-       memset(gv.td_segment.error_list, '\0', (gv.td_segment.block_count) * sizeof(int32_t));
-    }
-
     // input EOF
     if (p_done == 1)
     {
-       free_segment();
+       free_td_array();
 
        if ((l_rc = pthread_mutex_destroy(&gv.td_write_mutex)) != 0) 
        {
@@ -75,7 +60,7 @@ TRACE_IN(1)
     }
  }
 
- // first a and b targets have been compared
+ // first 'a' and 'b' targets have been processed
  if (g_flags & SET_A_TARGET_FLG)
  {
     // process remaining 'b' targets
@@ -92,7 +77,7 @@ TRACE_OUT(1)
 }
 
 /* 
-  free target variables
+   free target variables
 */
 static void free_target(target_t *p_target)
 {

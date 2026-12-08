@@ -4,7 +4,7 @@ static void write_line(const char *p_keydata);
 static void heading(void);
 
 /*
-   write a line to report.  bails on max_errors
+   lock mutux, write report, and unlock mutex.  bail on max_errors
 */
 void td_report(int32_t p_target_id,
                worker_t *p_worker,
@@ -55,6 +55,9 @@ void td_report(int32_t p_target_id,
 
 }
 
+/*
+   format and log line
+*/
 static void write_line(const char *p_keydata)
 {
  char *l_cptr;

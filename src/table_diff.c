@@ -1,18 +1,13 @@
 #include "pgcmp.h"
 #include "td_setup.h"
 
-extern void mk_table_hash_sql(target_t *p_target);
-extern void mk_block_hash_sql(target_t *p_target, int32_t p_range_ix);
 static void compare_hash_blocks(void);
 static int32_t handle_errors(void);
 static void compare_error_rows(int32_t p_first_block_ix, int32_t p_last_block_ix);
 static void free_b_worker_vars(int32_t p_num_workers);
 
 /*
-   create hash values from blocks of table data on the server
-   compare hash values on client
-   get error data blocks on hash failure
-   compare and log bad or missing rows
+   log table differences
 */
 int32_t table_diff(void)
 {
@@ -48,7 +43,7 @@ TRACE_IN(1)
 
  compare_hash_blocks();
 
- if (gv.td_segment.error_block_count == 0)
+ if (gv.td_array.num_error_blocks == 0)
  {
 TRACE_OUT(1)
     return(0);
@@ -62,7 +57,7 @@ TRACE_OUT(1)
 }
 
 /*
-  compare the a and b blocks hash values
+   get and compare blocks 'a' and 'b' hash values
 */
 static void compare_hash_blocks(void)
 {
@@ -78,7 +73,7 @@ TRACE_IN(1)
 
  i = 0;
 
- while(i < gv.td_segment.block_count)
+ while(i < gv.td_array.num_blocks)
  {
     if (g_flags & DBG_TIMING_FLG)
     {  
@@ -108,29 +103,27 @@ TRACE_IN(1)
 
     if (g_flags & SET_A_TARGET_FLG)
     {
+       // same query on both targets
        gv.td_target = 0;
-       run_workers(&query, gv.td_segment.cpus);
+       run_workers(&query, gv.td_array.cpus);
     }
     else
     {
+       // same query on both targets
        gv.td_target = B_TARGET;
-       run_workers(&query, gv.td_segment.cpus);
-       //run_target_workers(&g_b_target, gv.td_segment.cpus);
+       run_workers(&query, gv.td_array.cpus);
     }
 
     if (g_flags & DBG_TIMING_FLG)
     {
        gettimeofday(&l_end_tv, NULL);
        l_get_block_hash_et += get_elapsed_time(&l_start_tv, &l_end_tv);
-    }
-
-    if (g_flags & DBG_TIMING_FLG)
-    {
        gettimeofday(&l_start_tv, NULL);
     }
 
-    l_block = &gv.td_segment.block[i];
-    for(j = 0; j < gv.td_segment.cpus; j++)
+    // compare 'a' and 'b' block hashes
+    l_block = &gv.td_array.block[i];
+    for(j = 0; j < gv.td_array.cpus; j++)
     {
        if (g_flags & SET_A_TARGET_FLG)
        {
@@ -141,10 +134,12 @@ TRACE_IN(1)
        strcpy(l_block->b_hash, PQgetvalue(g_b_target.worker[j].rset, 0, 0)); 
        PQclear(g_b_target.worker[j].rset);
 
-       // compare 'a' and 'b' block hash values
+       // set error_list and increment counters
        if (strcmp(l_block->a_hash, l_block->b_hash))
        {
-          gv.td_segment.block[i+j].errors++; 
+          gv.td_array.block[i+j].errors++;
+          gv.td_array.error_list[gv.td_array.num_error_blocks]  = i+j;
+          gv.td_array.num_error_blocks++;
        }
        l_block++;
     }
@@ -155,21 +150,8 @@ TRACE_IN(1)
        l_cmp_block_hash_et += get_elapsed_time(&l_start_tv, &l_end_tv);
     }
 
-    // increment to next thread batch
-    i += gv.td_segment.cpus;
- }
-
- gv.td_segment.error_block_count = 0;
- l_block = gv.td_segment.block;
- for(i = 0; i < gv.td_segment.block_count; i++)
- {
-    if (l_block->errors != 0)
-    {
-       // add to list of error blocks
-       gv.td_segment.error_list[gv.td_segment.error_block_count]  = i;
-       gv.td_segment.error_block_count++;
-    }
-    l_block++;
+    // increment to next worker batch
+    i += gv.td_array.cpus;
  }
 
  if (g_flags & DBG_TIMING_FLG)
@@ -182,7 +164,7 @@ TRACE_OUT(1)
 }
 
 /*
-  get and compare rows from error blocks
+   get and compare rows from error blocks
 */
 static int32_t handle_errors(void)
 {
@@ -197,10 +179,10 @@ static int32_t handle_errors(void)
 TRACE_IN(1)  
  i = 0;
 
- // loop through error_blocks by cpu set_size
- while(i < gv.td_segment.error_block_count) 
+ // loop through error_blocks by current array.cpus 
+ while(i < gv.td_array.num_error_blocks) 
  {
-    l_last += MIN(gv.td_segment.cpus, gv.td_segment.error_block_count -i);
+    l_last += MIN(gv.td_array.cpus, gv.td_array.num_error_blocks -i);
 
     if (g_flags & DBG_TIMING_FLG)
     {
@@ -235,9 +217,9 @@ TRACE_IN(1)
 
     free_b_worker_vars(l_last - i);
 
-    gv.td_error_ix += gv.td_segment.cpus;
+    gv.td_error_ix += gv.td_array.cpus;
 
-    i += gv.td_segment.cpus; 
+    i += gv.td_array.cpus; 
  }
 
  l_rc = 1;
@@ -264,10 +246,12 @@ static void compare_error_rows(int32_t p_first_block_ix, int32_t p_last_block_ix
  
 TRACE_IN(1)
 
+ // target 'a' and 'b' simultaneously
  run_ab_workers(&get_a_key_data, &get_b_key_data, l_cpus, CONCURRENT_MODE);
 
  gv.td_error_ix = p_first_block_ix;
 
+ // target 'a' first then 'b'
  run_ab_workers(&cmp_a_key_data, &cmp_b_key_data, l_cpus, CONSECUTIVE_MODE);
 
  for(i = 0; i < l_cpus; i++)
@@ -328,7 +312,7 @@ TRACE_OUT(1)
 }
 
 /*
- * free worker 'b' key_data variables
+   free worker 'b' key_data variables
 */
 static void free_b_worker_vars(int32_t p_num_workers)
 {

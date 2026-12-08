@@ -3,7 +3,7 @@
 
 #include "pgcmp.h"
 
-// patch 'b' target table 
+// patch 'b' target table values from 'a' 
 extern void td_open_patch(void);
 extern void td_connect_patch(target_t *p_target);
 extern void td_patch(int32_t p_target_id,

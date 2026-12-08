@@ -184,11 +184,11 @@ typedef struct
   int32_t pid;                         // process id
   int32_t sql_buf_sz;                  // sql buffer size
   int32_t td_cpus;                     // cpus per target
-  int32_t td_particles;                // additional loops per cpu 
+  int32_t td_segments;                 // cpus * segments = ntile
   int32_t td_max_key_len;              // debug report
   int32_t td_error_ix;                 // current 
   char td_target;                      // run worker process flag
-  td_segment_t td_segment;             // list of blocks
+  td_array_t td_array;                 // list of blocks
   uint64_t td_error_count;             // number of errors;
   uint64_t td_max_errors;              // stop after count errors
   pthread_mutex_t td_write_mutex;      // for table diff log

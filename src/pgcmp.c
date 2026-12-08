@@ -24,7 +24,7 @@ int32_t main(int argc, char *argv[])
  // initialize defaults
  memset(gv.indent, '\0', sizeof(gv.indent));
  gv.td_cpus       = DEF_TD_NUM_CPUS;
- gv.td_particles  = DEF_TD_NUM_SEGMENTS;
+ gv.td_segments  = DEF_TD_NUM_SEGMENTS;
  gv.diff_cmd      = DEF_CMP_PROG;
  gv.cfgfile_name  = "stdin";
  gv.sql_buf_sz    = DEF_SQL_BUF_SZ;
@@ -84,7 +84,7 @@ int32_t main(int argc, char *argv[])
          g_flags |= CREATE_PATCH_FLG;
        break;
        case 's':
-         gv.td_particles = atoi(optarg);
+         gv.td_segments = atoi(optarg);
        break;
        case 'v':
          fprintf(stdout, "%s: version %s\n", gv.progname, version());
@@ -141,7 +141,7 @@ TRACE_OUT(1)
 }
 
 /*
-  check for a valid command
+   check for a valid command
 */
 static void check_command(const char *p_command)
 {
@@ -199,10 +199,10 @@ static void check_command(const char *p_command)
        exit(EX_CONFIG);
     }
 
-    if (gv.td_particles < DEF_TD_NUM_SEGMENTS)
+    if (gv.td_segments < DEF_TD_NUM_SEGMENTS)
     {
        fprintf(stderr, "%s: segments %d must be >= %d\n",
-               gv.progname, gv.td_particles, DEF_TD_NUM_SEGMENTS);
+               gv.progname, gv.td_segments, DEF_TD_NUM_SEGMENTS);
        exit(EX_CONFIG);
     }
  }
@@ -222,14 +222,14 @@ static void check_command(const char *p_command)
 }
 
 /*
-  set program variables
+   set program variables
 */
 static void setup(void)
 {
  if ((gv.command & TABLE_DATA_CMD) == 0)
  {
-    gv.td_cpus      = 2;
-    gv.td_particles = 1;
+    gv.td_cpus     = 2;
+    gv.td_segments = 1;
  }
 
  if ((gv.tmpdir = getenv("PGCMP_TMPDIR")) == NULL)

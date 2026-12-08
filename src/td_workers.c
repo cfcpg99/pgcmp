@@ -352,7 +352,7 @@ void *cmp_a_key_data(void *p_arg)
 
 WTRACE_IN(0)
 
- l_error_block = &gv.td_segment.block[gv.td_segment.error_list[l_worker->error_ix]];
+ l_error_block = &gv.td_array.block[gv.td_array.error_list[l_worker->error_ix]];
  l_a_key_data = l_worker->key_data;
 
  qsort(g_b_target.worker[l_worker->id].key_data,
@@ -418,7 +418,7 @@ WTRACE_OUT(0)
     pthread_exit(NULL);
  }
 
- l_error_block = &gv.td_segment.block[gv.td_segment.error_list[l_worker->error_ix]];
+ l_error_block = &gv.td_array.block[gv.td_array.error_list[l_worker->error_ix]];
  l_b_key_data  = l_worker->key_data; 
 
  qsort(g_a_target.worker[l_worker->id].key_data,

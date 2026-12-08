@@ -20,6 +20,7 @@ static void get_data_col_types(target_t *p_target,
                                table_desc_t *p_table_desc,
                                const char *p_indrelid);
 static void get_td_approx_rows(target_t *p_target);
+
 /*
    get primary key and table columns
 */
@@ -330,7 +331,6 @@ static void get_data_col_types(target_t *p_target,
 */
 static void get_td_approx_rows(target_t *p_target)
 {
-
  char *l_explain_sql =
 "explain\n"
 "select 1\n"

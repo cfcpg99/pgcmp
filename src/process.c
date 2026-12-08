@@ -199,7 +199,7 @@ TRACE_IN(1)
     {
        // initialize a_target
        g_a_target.conninfo = strdup(p_buf);
-       init_a_target();
+       set_a_target();
        *p_processed_a_target = 1;
        gv.a_lineno = gv.b_lineno;     
 
@@ -288,4 +288,6 @@ static int32_t check_line(char *p_buf)
  }
 
  return(l_rc); 
-} 
+}
+
+ 

@@ -9,8 +9,9 @@
 
 // create connections, alloc memory, and set variables
 extern void init(void);
-// once per config file
-extern void init_a_target(void); 
+
+
+extern void set_a_target(void);
 
 // process config files
 extern int32_t process(void);

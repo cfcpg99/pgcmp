@@ -28,8 +28,8 @@ TRACE_IN(1)
     if ((g_flags & SMALL_TABLE_FLG) == 0)
     {
        // reset to runtime values
-       gv.td_segment.cpus       = gv.td_cpus;
-       gv.td_segment.particles  = gv.td_particles;
+       gv.td_array.cpus      = gv.td_cpus;
+       gv.td_array.segments  = gv.td_segments;
     }
     gv.td_error_count    = 0;
  }
@@ -50,42 +50,41 @@ TRACE_OUT(1)
 }
 
 /*
-  the a_target is initialized once per file and is the standard
-  that b_targets are compared
+   initialize a_target once per file 
 */
-void init_a_target(void)
-{    
+void set_a_target(void)
+{
  int32_t l_rc;
 
 TRACE_IN(1)
-      
+
  g_a_target.id = A_TARGET;
  g_b_target.id = B_TARGET;
 
  alloc_worker(&g_a_target);
-      
+
  connect_workers(&g_a_target);
 
  set_pg_vars(&g_a_target);
-   
+
  if (gv.command & TABLE_DATA_CMD)
- { 
+ {
     if (g_flags & CREATE_PATCH_FLG)
     {
        td_connect_patch(&g_a_target);
     }
-      
+
     if ((l_rc = pthread_mutex_init(&gv.td_write_mutex, NULL)) != 0)
     {
        bail(EX_OSERR, "pthread_mutex_init failed %s", strerror(l_rc));
-    } 
- } 
+    }
+ }
 
 TRACE_OUT(1)
 }
 
 /*
-  allocate worker array
+   allocate worker array
 */
 static void alloc_worker(target_t *p_target)
 {
