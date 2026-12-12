@@ -386,6 +386,9 @@ static int32_t user_diff_func(const char *p_a_filename, const char *p_b_filename
 
 TRACE_IN(1)
 
+ fprintf(gv.outfp, "# a object: %s\n", g_a_target.object);
+ fprintf(gv.outfp, "# b object: %s\n\n", g_b_target.object);
+
  sprintf(l_buf, "%s \"%s\" \"%s\" 2>&1", gv.diff_cmd, p_a_filename, p_b_filename); 
  if ((l_fp = popen(l_buf, "r")) == NULL)
  {

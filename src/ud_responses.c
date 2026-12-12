@@ -57,7 +57,7 @@ TRACE_IN(0)
     close(l_target->ud_req_pipe[READ_PIPE]);
     close(l_target->ud_err_pipe[READ_PIPE]);
 
-    if (execlp("psql", "psql", "-q", "-X",  l_target->conninfo, NULL) != 0)
+    if (execlp("psql", "psql", "-q", "-X", l_target->conninfo, NULL) != 0)
     {
        bail(EX_OSERR, "execlp failed %s", strerror(errno));
     }

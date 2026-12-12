@@ -62,6 +62,7 @@ TRACE_IN(0)
     }
 
     fprintf(l_fp, "%s", l_target->ud_pipe_buf);
+
     if ((l_len = (int32_t) read(l_target->ud_req_pipe[READ_PIPE], l_target->ud_pipe_buf, PIPE_BUF_SZ)) < 0)
     {
        bail(EX_IOERR, "ud_req_pipe[READ_PIPE] failed  %s", strerror(errno));
